@@ -78,8 +78,8 @@ html[data-theme=dark] #rosterPreview .muted{color:#555}
 </nav>
 <section id="home" class="tab">
 <div class="rowbetween"><h2>Стан особового складу</h2><span id="today" style="font-size:19px;font-weight:600;color:var(--navy)"></span></div>
-<div id="welcome"></div><div id="backupNotice"></div><div id="total"></div><div id="bday"></div><div id="duty"></div><div id="alerts"></div>
-<div class="cols"><div class="panel"><h3>Усі караули сьогодні</h3><div id="todayAbsence"></div></div><div class="panel"><h3>Найближчі події</h3><div id="upcoming"></div></div></div>
+<div id="welcome"></div><div id="backupNotice"></div><div id="total"></div><div id="bday"></div><div class="panel"><h3>Найближчі події</h3><div id="upcoming"></div></div><div id="duty"></div><div id="alerts"></div>
+<div class="panel"><h3>Усі караули сьогодні</h3><div id="todayAbsence"></div></div>
 <div class="panel"><div class="rowbetween"><h3>Швидкі дії</h3></div><div class="actions"><button onclick="openStaff()">＋ Додати працівника</button><button onclick="openAbsence()">＋ Додати відсутність</button><button class="secondary" onclick="switchTab('calendar')">Відкрити календар</button></div></div>
 </section>
 <section id="staff" class="tab hidden"><div class="rowbetween"><h2>Особовий склад</h2><button onclick="openStaff()">＋ Додати працівника</button></div><div class="panel"><div class="field"><input id="staffSearch" placeholder="Пошук за ПІБ, посадою або званням…" oninput="renderStaff()"></div><div id="staffTable"></div></div></section>
@@ -160,7 +160,7 @@ function renderStaffing(){['1','2','3','4','0'].forEach(k=>{let e=$('st'+k);if(e
 function saveStaffing(){db.staffing={};['1','2','3','4','0'].forEach(k=>{let v=parseInt($('st'+k).value);if(v>0)db.staffing[k]=v});save();alert('Штатну чисельність збережено')}
 function setDuty(){let date=$('dutyDate').value,unit=+$('dutySel').value;if(!date){alert('Вкажіть дату початку графіка');return}let old=db.duty;db.duty={date,unit};save();alert(`Графік збережено: ${unit} караул заступає ${fmt(date)}. Далі караули чергують по черзі щодоби.`)}
 function renderHome(){
- $('today').textContent='Сьогодні: '+fmt(todayISO());
+ $('today').textContent='Сьогодні: '+fmt(todayISO())+', '+new Date(todayISO()+'T12:00:00').toLocaleDateString('uk-UA',{weekday:'long'});
  let tc={'На службі':0,'Відпустка':0,'Лікарняний':0,'Відрядження':0,'Інше':0};db.staff.forEach(p=>{let t=status(p);tc[t]!==undefined?tc[t]++:tc['Інше']++});
  let stf=db.staffing||{},shtat=0,vac=0;['1','2','3','4','0'].forEach(k=>{let t=+stf[k]||0,n=db.staff.filter(p=>k==='0'?!p.unit:String(p.unit)===k).length;shtat+=t;if(t)vac+=Math.max(0,t-n)});
  $('total').innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${[['Особовий склад (за списком)',db.staff.length,'blue',1],['За штатом',shtat,'',shtat],['Вакантно',vac,'',shtat],['На службі',tc['На службі'],'green',1],['У відпустці',tc['Відпустка'],'amber',1],['На лікарняному',tc['Лікарняний'],'red',1],['У відрядженні',tc['Відрядження'],'blue',tc['Відрядження']],['Інше',tc['Інше'],'',tc['Інше']]].filter(x=>x[3]).map(x=>`<div class="stat ${x[2]}"><div class="num">${x[1]}</div><small>${x[0]}</small></div>`).join('')}</div>`;
